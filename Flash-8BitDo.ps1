@@ -20,7 +20,7 @@ if ($LASTEXITCODE -ne 0) {
 Write-Host ''
 Write-Host '=== Preparing BOOTSEL upload ===' -ForegroundColor Cyan
 Write-Host 'Disconnect Pico, hold BOOTSEL, and reconnect it now.' -ForegroundColor Yellow
-Write-Host 'The loader will detect the RPI-RP2 drive automatically.' -ForegroundColor Yellow
+Write-Host 'The loader will detect the RP2350 drive automatically.' -ForegroundColor Yellow
 & cmd.exe /c $loadBat 'firmware\pico_xinput_8bitdo_candidate.uf2'
 if ($LASTEXITCODE -ne 0) {
     throw "Upload failed with exit code $LASTEXITCODE."

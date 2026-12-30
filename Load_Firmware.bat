@@ -1,7 +1,7 @@
 
 @echo off
 setlocal EnableExtensions EnableDelayedExpansion
-title Pico W - Firmware Loader
+title Pico 2 W - Firmware Loader
 
 set "PROJECT=%~dp0"
 if "%~1"=="" (
@@ -31,9 +31,9 @@ echo [INFO] Selected image: %FIRMWARE%
 powershell -NoProfile -Command "(Get-FileHash -LiteralPath '%FIRMWARE%' -Algorithm SHA256).Hash"
 echo.
 
-:: Wait for Pico W in BOOTSEL mode
-echo Connect the Pico W while holding BOOTSEL.
-echo Waiting for the RPI-RP2 BOOTSEL drive ...
+:: Wait for Pico 2 W in BOOTSEL mode
+echo Connect the Pico 2 W while holding BOOTSEL.
+echo Waiting for the RP2350 BOOTSEL drive ...
 echo.
 
 :wait_pico
@@ -50,15 +50,15 @@ if not defined PICO_DRIVE (
     goto :wait_pico
 )
 
-:: Verify this is an RP2040 bootloader drive
+:: Verify this is an RP2350 bootloader drive
 if not exist "%PICO_DRIVE%\INFO_UF2.TXT" (
     echo [ERROR] Drive %PICO_DRIVE% is not a UF2 bootloader.
     goto :error
 )
 
-findstr /I /C:"RPI-RP2" "%PICO_DRIVE%\INFO_UF2.TXT" >nul
+findstr /I /C:"RP2350" "%PICO_DRIVE%\INFO_UF2.TXT" >nul
 if errorlevel 1 (
-    echo [ERROR] Drive %PICO_DRIVE% is not recognized as RPI-RP2.
+    echo [ERROR] Drive %PICO_DRIVE% is not recognized as RP2350.
     goto :error
 )
 
@@ -76,7 +76,7 @@ if errorlevel 1 (
 
 echo.
 echo [OK] Firmware transferred successfully.
-echo [INFO] The Pico W should reboot automatically.
+echo [INFO] The Pico 2 W should reboot automatically.
 echo.
 pause
 exit /b 0
@@ -89,6 +89,6 @@ exit /b 1
 
 :probe_drive
 if not exist "%~1:\INFO_UF2.TXT" exit /b 0
-findstr /I /C:"RPI-RP2" "%~1:\INFO_UF2.TXT" >nul
+findstr /I /C:"RP2350" "%~1:\INFO_UF2.TXT" >nul
 if not errorlevel 1 set "PICO_DRIVE=%~1:"
 exit /b 0

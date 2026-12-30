@@ -1,6 +1,20 @@
-# PicoBluetoothJoystic
+# PicoBluetoothJoystic for Pico 2 W
 
-PicoBluetoothJoystic turns a Raspberry Pi Pico W into a two-player Bluetooth-to-USB gamepad bridge for Windows. It accepts one Xbox Series controller over BLE and one Bluetooth Classic HID alternative (8BitDo Ultimate 2C, Switch Pro, or experimental DualShock 4), normalizes their inputs, and exposes two independent XUSB/XInput-compatible USB slots.
+Port of [PicoBluetoothJoystic for Pico W](https://github.com/Palakas73/PicoBluetoothJoystic) to RP2350 (Arm Cortex-M33).
+
+## Recommended Windows build
+
+Run these commands from the repository root after installing the [host tools](DEPENDENCIES.md).
+
+```powershell
+.\setup-deps.ps1
+.\build-autofire-guide.bat
+```
+
+Follow [Install with BOOTSEL](#install-with-bootsel) below. Windows detected both Xbox 360 interfaces and mounted the read-only guide after a short delay. Open MANUAL.HTM even if the drive label is blank. The embedded manual still uses the original board name. Controller test reports below refer to the original Pico W. Bluetooth pairing and gameplay on Pico 2 W remain unverified.
+
+
+PicoBluetoothJoystic turns a Raspberry Pi Pico 2 W into a two-player Bluetooth-to-USB gamepad bridge for Windows. It accepts one Xbox Series controller over BLE and one Bluetooth Classic HID alternative (8BitDo Ultimate 2C, Switch Pro, or experimental DualShock 4), normalizes their inputs, and exposes two independent XUSB/XInput-compatible USB slots.
 
 > This is an independent community project. It is not affiliated with, endorsed by, or certified by Microsoft, Nintendo, Raspberry Pi, or 8BitDo. It is a PC adapter, not an Xbox-console accessory.
 
@@ -10,7 +24,7 @@ The image is an instructional illustration, not an official product photograph.
 
 ## Confirmed hardware and scope
 
-- Raspberry Pi Pico W (RP2040 + CYW43439).
+- Raspberry Pi Pico 2 W (RP2350 + CYW43439).
 - A USB data cable; charge-only cables do not work.
 - Xbox Wireless Controller model 1914, firmware 5.9.2709.0, over BLE.
 - 8BitDo Ultimate 2C Bluetooth Controller, Switch profile, over Classic HID.
@@ -59,12 +73,12 @@ Windows may assign different global XInput indexes when other controllers are in
 
 ## Install with BOOTSEL
 
-1. Disconnect the Pico W.
-2. Hold **BOOTSEL**, connect the USB data cable, and release the button when `RPI-RP2` appears.
+1. Disconnect the Pico 2 W.
+2. Hold **BOOTSEL**, connect the USB data cable, and release the button when `RP2350` appears.
 3. From PowerShell, explicitly select the desired image:
 
 ```powershell
-.\Load_Firmware.bat firmware\pico_xinput_dual_ds4_candidate.uf2
+.\Load_Firmware.bat firmware\PICO2W_dual_xinput_guide.uf2
 ```
 
 The loader prints the path and SHA-256 before copying. If the application fails, repeat BOOTSEL; the ROM bootloader remains available.
@@ -73,13 +87,13 @@ The development build uses USB identity `VID:PID 2E8A:000A`. PID `000A` is alloc
 
 ## Pairing and reconnection
 
-For Xbox, hold its pairing button until the logo flashes rapidly. For 8BitDo, select Switch Bluetooth mode, turn it on with Home, and hold Pair for approximately three seconds. Pairing is normally required only once. Link data is stored in Pico W flash; ordinary disconnects do not erase it.
+For Xbox, hold its pairing button until the logo flashes rapidly. For 8BitDo, select Switch Bluetooth mode, turn it on with Home, and hold Pair for approximately three seconds. Pairing is normally required only once. Link data is stored in Pico 2 W flash; ordinary disconnects do not erase it.
 
 The 8BitDo uses Bluetooth Classic HID and the observed `0x3F` report format. DS4 is selected using a Sony HID descriptor signature and validated report ID/length, not name alone. Its `0x01` basic input and `0x11` full Bluetooth report are supported in the candidate; full reports use CRC32. The optional feature request does not gate controls. Lightbar output, PS/touchpad, motion, audio and rumble are not implemented. First pairing uses SHARE + PS; reconnect with PS only. AUTOFIRE setup uses SHARE + OPTIONS. The PC sees only the Pico's XInput-compatible USB outputs, not original Bluetooth profiles.
 
 ## AUTOFIRE
 
-Settings are independent per controller and target. They remain in RAM across a Bluetooth reconnection and are cleared when the Pico W restarts. Bluetooth bonds remain persistent.
+Settings are independent per controller and target. They remain in RAM across a Bluetooth reconnection and are cleared when the Pico 2 W restarts. Bluetooth bonds remain persistent.
 
 1. Hold Xbox **View + Menu**, 8BitDo/Switch Pro **Minus + Plus**, or PS4 DualShock 4 **SHARE + OPTIONS** for two seconds. On the DS4, **SHARE + PS** is for first-time Bluetooth pairing, not AUTOFIRE setup.
 2. Wait for three rapid Pico LED flashes and release both buttons.
@@ -93,7 +107,7 @@ LED feedback: three rapid flashes for setup armed, two short for enabled, one lo
 
 ## Read-only `PICO_GUIDE`
 
-The final build adds a static FAT12 USB drive containing `README.TXT`, `MANUAL.HTM`, `AUTOFIRE.PNG`, and `VERSION.TXT`. It is served from immutable flash, advertises write protection, and rejects write/format SCSI commands with DATA PROTECT. It is not the `RPI-RP2` BOOTSEL drive and exposes no Bluetooth keys or firmware storage.
+The final build adds a static FAT12 USB drive containing `README.TXT`, `MANUAL.HTM`, `AUTOFIRE.PNG`, and `VERSION.TXT`. It is served from immutable flash, advertises write protection, and rejects write/format SCSI commands with DATA PROTECT. It is not the `RP2350` BOOTSEL drive and exposes no Bluetooth keys or firmware storage.
 
 ## Reproducible build
 
@@ -105,7 +119,7 @@ Pinned dependencies and checksums are listed in [DEPENDENCIES.md](DEPENDENCIES.m
 .\build-autofire-guide.bat
 ```
 
-`build-dualshock4-xinput.bat` builds the stage 1 candidate for `pico_w` and writes `firmware\pico_xinput_dual_ds4_candidate.uf2`. The user reports DS4 controls and AUTOFIRE working in The Occultist; Xbox + DS4 simultaneous operation and the exact DS4 revision remain unvalidated. The diagnostic script creates a separate CDC + generic HID UF2. Any change to embedded guide files changes the XInput UF2 and SHA-256; the latest guide-image rebuild has not itself been retested physically.
+`build-dualshock4-xinput.bat` builds the stage 1 candidate for `pico2_w` and writes `firmware\pico_xinput_dual_ds4_candidate.uf2`. The user reports DS4 controls and AUTOFIRE working in The Occultist; Xbox + DS4 simultaneous operation and the exact DS4 revision remain unvalidated. The diagnostic script creates a separate CDC + generic HID UF2. Any change to embedded guide files changes the XInput UF2 and SHA-256; the latest guide-image rebuild has not itself been retested physically.
 
 ## Diagnostics and validation
 

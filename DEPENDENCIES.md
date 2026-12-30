@@ -19,7 +19,7 @@
 .\build-autofire-guide.bat
 ```
 
-The firmware build selects `pico_w`, Cortex-M0+ LLVM, dual BLE/Classic input, two XUSB interfaces, and the immutable MSC guide. Output: `firmware/pico_xinput_dual_autofire_guide_candidate.uf2`.
+The firmware build selects `pico2_w`, Cortex-M33 LLVM, dual BLE/Classic input, two XUSB interfaces, and the immutable MSC guide. Output: `firmware/PICO2W_dual_xinput_guide.uf2`.
 
 Restore SDK submodules with:
 
